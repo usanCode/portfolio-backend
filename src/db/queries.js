@@ -24,6 +24,9 @@ This is called a parameterized query. It helps protect your application against 
 
 */
 
+/*
+COMMENTED WE'RE USING PRISMA NOW, SO WE DON'T NEED THESE FUNCTIONS ANYMORE
+============================================================================
 // Function to retrieve all blogs
 
 async function getAllBlogs() {
@@ -64,16 +67,19 @@ async function deleteBlog(id) {
     );
 
     return rows[0];
-}
+} 
+    */
 
 //4. Export the functions
 
 module.exports = {
   getAllUsernames,
   insertUsername,
+  /*
   getAllBlogs,
   createBlog,
   updateBlog,
   deleteBlog
+  */
 };
 
