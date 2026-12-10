@@ -47,16 +47,22 @@ async function getBlogById(req, res) {
 }
 
 // Function to create a new blog
+// Function to create a new blog
 async function createBlog(req, res) {
 
     const { title, description, image_url } = req.body;
 
-    const blog = await blogModel.create(title, description, image_url);
+    const blog = await blogModel.create({
+        title,
+        description,
+        image_url,
+        author_id: req.user.id
+    });
 
     res.status(201).json({
-        success: true,  //success: true tells us the operation succeeded.
-        message: "Blog created successfully", //describes what happened.
-        data: blog  //data contains the newly created blog.
+        success: true,
+        message: "Blog created successfully",
+        data: blog
     });
 }
 

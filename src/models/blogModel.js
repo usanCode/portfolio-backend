@@ -1,12 +1,22 @@
 // Import the database connection pool
 const prisma = require("../config/prisma");
+// Fields to retrieve about the blog author
+const withAuthor = {
+    author: {
+        select: {
+            id: true,
+            name: true
+        }
+    }
+};
 
 // Function to retrieve all blogs, newest first
 async function getAll() {
     const blogs = await prisma.blog.findMany({
         orderBy: {
             created_at: "desc"
-        }
+        },
+        include: withAuthor
     });
 
     return blogs;
@@ -22,7 +32,8 @@ async function search(searchBlog) {
                 contains: searchBlog,
                 mode: "insensitive"
             }
-        }
+        },
+        include: withAuthor
     });
 
     return blogs;
@@ -39,26 +50,27 @@ async function findById(id) {
     }
 
     const blog = await prisma.blog.findUnique({
-        where: {
-            id: blogId
-        }
+    where: {
+        id: blogId
+    },
+    include: withAuthor
     });
 
     return blog;
 }
 
 // Function to create a new blog
-async function create(title, description, image_url) {
+async function create({ title, description, image_url, author_id }) {
 
-    const blog = await prisma.blog.create({
+    return prisma.blog.create({
         data: {
             title,
             description,
-            image_url
-        }
+            image_url,
+            author_id
+        },
+        include: withAuthor
     });
-
-    return blog;
 }
 
 // Function to update an existing blog
@@ -74,14 +86,15 @@ async function update(id, title, description, image_url) {
     try {
         const blog = await prisma.blog.update({
             where: {
-                id: blogId
-            },
+                    id: blogId
+                    },
             data: {
-                title,
-                description,
-                image_url
-            }
-        });
+                    title,
+                    description,
+                    image_url
+                    },
+                    include: withAuthor
+                });
 
         return blog;
 

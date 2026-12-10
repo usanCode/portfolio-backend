@@ -9,13 +9,14 @@ const router = express.Router();
 // 3. Import the blog controller
 const blogController = require("../controllers/blogController");
 const validateBlog = require("../middleware/validateBlog");
+const requireAuth = require("../middleware/requireAuth");
 
 // 4. Create a route to get all blogs
 router.get("/", blogController.getAllBlogs);
 router.get("/:id", blogController.getBlogById);
-router.post("/", validateBlog, blogController.createBlog);
-router.put("/:id", validateBlog, blogController.updateBlog);
-router.delete("/:id", blogController.deleteBlog);
+router.post("/", requireAuth, validateBlog, blogController.createBlog);
+router.put("/:id", requireAuth, validateBlog, blogController.updateBlog);
+router.delete("/:id", requireAuth, blogController.deleteBlog);
 
 
 
