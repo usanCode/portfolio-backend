@@ -12,6 +12,7 @@ model Blog {
   title       String    @db.VarChar(150)
   description String
   image_url   String?
+  image_public_id String?
   created_at  DateTime? @default(now()) @db.Timestamp(6)
   updated_at  DateTime? @default(now()) @updatedAt @db.Timestamp(6)
 
@@ -19,7 +20,7 @@ model Blog {
   author    User? @relation(fields: [author_id], references: [id])
 
    @@map("blogs")
-}
+   }
 
 model usernames {
   id       Int     @id @default(autoincrement())

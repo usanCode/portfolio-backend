@@ -1,4 +1,4 @@
-// Import the database connection pool
+// Import the Prisma client
 const prisma = require("../config/prisma");
 // Fields to retrieve about the blog author
 const withAuthor = {
@@ -60,21 +60,22 @@ async function findById(id) {
 }
 
 // Function to create a new blog
-async function create({ title, description, image_url, author_id }) {
+async function create({ title, description, image_url, image_public_id, author_id }) {
 
     return prisma.blog.create({
         data: {
-            title,
-            description,
-            image_url,
-            author_id
-        },
+                title,
+                description,
+                image_url,
+                image_public_id,
+                author_id
+            },
         include: withAuthor
     });
 }
 
 // Function to update an existing blog
-async function update(id, title, description, image_url) {
+async function update(id, title, description, image_url, image_public_id) {
 
     const blogId = Number(id);
 
@@ -89,9 +90,10 @@ async function update(id, title, description, image_url) {
                     id: blogId
                     },
             data: {
-                    title,
-                    description,
-                    image_url
+                     title,
+                     description,
+                     image_url,
+                     image_public_id
                     },
                     include: withAuthor
                 });

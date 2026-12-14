@@ -1,5 +1,4 @@
 
-
 function errorHandler(err, req, res, next) {
   console.error(err);
 
@@ -8,6 +7,14 @@ function errorHandler(err, req, res, next) {
     return res.status(409).json({
       success: false,
       message: "An account with this email already exists"
+    });
+  }
+
+  // Handle images larger than 5 MB
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({
+      success: false,
+      message: "Image must not exceed 5 MB"
     });
   }
 
