@@ -3,6 +3,7 @@
 // 1. Import the database queries
 
 const blogModel = require("../models/blogModel");
+const { uploadImage, deleteImage } = require("../helpers/cloudinaryHelper");
 
 // Function to get all blogs or search blogs
 async function getAllBlogs(req, res) {
@@ -46,16 +47,25 @@ async function getBlogById(req, res) {
     });
 }
 
+
 // Function to create a new blog
-// Function to create a new blog
+
 async function createBlog(req, res) {
 
-    const { title, description, image_url } = req.body;
+    const { title, description } = req.body;
+
+    let image = null;
+
+    // Check if the user uploaded an image
+    if (req.file) {
+        image = await uploadImage(req.file.buffer, req.file.mimetype);
+    }
 
     const blog = await blogModel.create({
         title,
         description,
-        image_url,
+        image_url: image ? image.secure_url : null,
+        image_public_id: image ? image.public_id : null,
         author_id: req.user.id
     });
 
@@ -67,20 +77,47 @@ async function createBlog(req, res) {
 }
 
 
+
 // Function to update an existing blog
+
 async function updateBlog(req, res) {
 
     const { id } = req.params;
-    const { title, description, image_url } = req.body;
+    const { title, description } = req.body;
 
-    const blog = await blogModel.update(id, title, description, image_url);
+    // Find the existing blog
+    const existingBlog = await blogModel.findById(id);
 
-    if (!blog) {
+    if (!existingBlog) {
         return res.status(404).json({
             success: false,
             message: "Blog not found",
             data: null
         });
+    }
+
+    let image_url = existingBlog.image_url;
+    let image_public_id = existingBlog.image_public_id;
+
+    // Check if the user uploaded a new image
+    if (req.file) {
+        const image = await uploadImage(req.file.buffer, req.file.mimetype);
+
+        image_url = image.secure_url;
+        image_public_id = image.public_id;
+    }
+
+    const blog = await blogModel.update(
+        id,
+        title,
+        description,
+        image_url,
+        image_public_id
+    );
+
+    // Delete the previous image after saving the new one
+    if (req.file && existingBlog.image_public_id) {
+        await deleteImage(existingBlog.image_public_id);
     }
 
     res.status(200).json({
@@ -91,19 +128,30 @@ async function updateBlog(req, res) {
 }
 
 
+
 // Function to delete a blog
+
 async function deleteBlog(req, res) {
 
     const { id } = req.params;
 
-    const blog = await blogModel.remove(id);
+    // Find the blog before deleting it
+    const existingBlog = await blogModel.findById(id);
 
-    if (!blog) {
+    if (!existingBlog) {
         return res.status(404).json({
             success: false,
             message: "Blog not found",
             data: null
         });
+    }
+
+    // Delete the blog from the database
+    const blog = await blogModel.remove(id);
+
+    // Delete its image from Cloudinary, if it has one
+    if (existingBlog.image_public_id) {
+        await deleteImage(existingBlog.image_public_id);
     }
 
     res.status(200).json({
@@ -112,6 +160,7 @@ async function deleteBlog(req, res) {
         data: blog
     });
 }
+
 
 
 // 3. Export the controller function
