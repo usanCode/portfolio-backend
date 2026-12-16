@@ -1,6 +1,7 @@
 
 // importing express and other required modules and files
 const express = require("express");
+const cors = require("cors");
 const healthRouter = require("./routers/healthRouter");
 const userNamesRouter = require("./routers/userNamesRouter");
 const notFound = require("./middleware/notFound");
@@ -11,6 +12,9 @@ const authRouter = require("./routers/authRouter");
 
 //Creating the Express application:
 const app = express();
+
+const origins = (process.env.FRONTEND_URL || "").split(",");
+app.use(cors({ origin: origins }));
 
 //Configuring middleware: allow Express to read incoming JSON data and form submissions.
 
