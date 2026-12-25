@@ -96,6 +96,16 @@ async function updateBlog(req, res) {
         });
     }
 
+    // Check whether the logged-in user owns this blog
+        if (Number(existingBlog.author_id) !== Number(req.user.id)) {
+
+            return res.status(403).json({
+                success: false,
+                message: "You are not allowed to update this blog",
+                data: null
+                });
+            }
+
     let image_url = existingBlog.image_url;
     let image_public_id = existingBlog.image_public_id;
 
@@ -145,6 +155,16 @@ async function deleteBlog(req, res) {
             data: null
         });
     }
+     // Check whether the logged-in user owns this blog
+        if (Number(existingBlog.author_id) !== Number(req.user.id)) {
+
+            return res.status(403).json({
+                    success: false,
+                    message: "You are not allowed to delete this blog",
+                    data: null
+                });
+
+            }
 
     // Delete the blog from the database
     const blog = await blogModel.remove(id);
